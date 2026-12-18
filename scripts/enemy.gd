@@ -5,10 +5,10 @@ signal fired(pos: Vector2)
 
 enum State { ENTERING, FORMATION, DIVING, RETURNING }
 
-const POINTS := 100
 const ENTER_SPEED := 300.0
-const DIVE_SPEED := 280.0
 
+var points := 100
+var dive_speed := 280.0
 var state := State.ENTERING
 var slot := Vector2.ZERO
 var formation: Node2D
@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 		State.FORMATION:
 			global_position = target
 		State.DIVING:
-			global_position += dive_dir * DIVE_SPEED * delta
+			global_position += dive_dir * dive_speed * delta
 			if not has_fired and global_position.y > 250.0:
 				has_fired = true
 				fired.emit(global_position + Vector2(0, 18))
@@ -59,7 +59,7 @@ func explode(award_points: bool) -> void:
 	if dead:
 		return
 	dead = true
-	destroyed.emit(POINTS if award_points else 0, global_position)
+	destroyed.emit(points if award_points else 0, global_position)
 	queue_free()
 
 

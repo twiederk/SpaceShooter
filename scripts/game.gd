@@ -6,8 +6,13 @@ const PlayerScene := preload("res://scenes/player.tscn")
 const BulletScene := preload("res://scenes/bullet.tscn")
 const ExplosionScene := preload("res://scenes/explosion.tscn")
 const FormationScene := preload("res://scenes/formation.tscn")
+const WaveCycle := preload("res://scripts/wave_cycle.gd")
 
 var state := GameState.new()
+var waves := WaveCycle.new([
+	preload("res://resources/wave_classic.tres"),
+	preload("res://resources/wave_yellow.tres"),
+])
 var player: Area2D
 var formation: Node2D
 var score_label: Label
@@ -32,7 +37,7 @@ func _ready() -> void:
 	formation.enemy_destroyed.connect(_on_enemy_destroyed)
 	formation.enemy_fired.connect(_spawn_bullet.bind(true))
 	formation.wave_cleared.connect(_on_wave_cleared)
-	formation.start_wave()
+	formation.start_wave(waves.next_config())
 
 	_build_hud()
 	state.score_changed.connect(func(s: int) -> void: score_label.text = "Score: %d" % s)
@@ -106,7 +111,7 @@ func _on_player_hit() -> void:
 func _on_wave_cleared() -> void:
 	await get_tree().create_timer(1.5).timeout
 	if state.lives > 0:
-		formation.start_wave()
+		formation.start_wave(waves.next_config())
 
 
 func _on_game_over() -> void:

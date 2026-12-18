@@ -4,17 +4,15 @@ signal enemy_destroyed(points: int, pos: Vector2)
 signal enemy_fired(pos: Vector2)
 signal wave_cleared
 
-const EnemyScene := preload("res://scenes/enemy.tscn")
 const Layout := preload("res://scripts/formation_layout.gd")
+const WaveClassic := preload("res://resources/wave_classic.tres")
 
-const ROWS := 3
-const COLS := 6
-const SPACING := Vector2(56, 48)
 const ORIGIN := Vector2(240, 90)
 const SWAY := 60.0
 const SWAY_SPEED := 0.8
 
 var player: Node2D
+var config: Resource = WaveClassic
 var enemies_alive := 0
 var dive_cooldown := 3.0
 var time := 0.0
@@ -24,13 +22,16 @@ func _ready() -> void:
 	position = ORIGIN
 
 
-func start_wave() -> void:
-	var slots := Layout.slots(ROWS, COLS, SPACING)
+func start_wave(wave_config: Resource = WaveClassic) -> void:
+	config = wave_config
+	var slots := Layout.slots(config.rows, config.cols, config.spacing)
 	for i in slots.size():
-		var enemy := EnemyScene.instantiate()
+		var enemy: Area2D = config.enemy_scene.instantiate()
 		enemy.formation = self
 		enemy.slot = slots[i]
 		enemy.delay = i * 0.15
+		enemy.points = config.points
+		enemy.dive_speed = config.dive_speed
 		enemy.destroyed.connect(_on_enemy_destroyed)
 		enemy.fired.connect(func(pos: Vector2) -> void: enemy_fired.emit(pos))
 		add_child(enemy)
@@ -44,7 +45,7 @@ func _process(delta: float) -> void:
 	position.x = ORIGIN.x + sin(time * SWAY_SPEED) * SWAY
 	dive_cooldown -= delta
 	if dive_cooldown <= 0.0:
-		dive_cooldown = randf_range(1.2, 2.5)
+		dive_cooldown = randf_range(config.dive_interval_min, config.dive_interval_max)
 		var ready_enemies := get_children().filter(func(e: Node) -> bool: return e.state == e.State.FORMATION and not e.dead)
 		if not ready_enemies.is_empty() and is_instance_valid(player):
 			ready_enemies.pick_random().start_dive(player.position.x)

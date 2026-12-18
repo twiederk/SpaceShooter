@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="" format=3]
+
+[ext_resource type="Script" path="res://scripts/wave_config.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_yellow.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+enemy_scene = ExtResource("2")
+rows = 2
+cols = 7
+spacing = Vector2(48, 56)
+dive_speed = 380.0
+dive_interval_min = 0.9
+dive_interval_max = 1.8
+points = 200
