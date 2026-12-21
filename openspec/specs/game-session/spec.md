@@ -35,8 +35,20 @@ The game SHALL end when the player has lost all lives and SHALL display "Game Ov
 - **THEN** gameplay stops and "Game Over" with the final score is displayed
 
 ### Requirement: Return to menu
-From the Game Over screen the player SHALL be able to return to the main menu.
+The player SHALL be able to return to the main menu from the Game Over screen, and at any time during a game session by pressing ESC. Returning abandons the current session.
 
 #### Scenario: Back to menu
 - **WHEN** the player confirms on the Game Over screen
 - **THEN** the main menu is shown
+
+#### Scenario: Escape during play
+- **WHEN** the player presses ESC while a game session is running
+- **THEN** the main menu is shown
+
+#### Scenario: Escape on Game Over
+- **WHEN** the player presses ESC while the Game Over screen is displayed
+- **THEN** the main menu is shown
+
+#### Scenario: New game after escape
+- **WHEN** the player returns to the menu with ESC and selects "Start Game"
+- **THEN** a new session starts with 3 lives and a score of 0

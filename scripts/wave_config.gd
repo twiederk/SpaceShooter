@@ -8,3 +8,5 @@ extends Resource
 @export var dive_interval_min := 1.2
 @export var dive_interval_max := 2.5
 @export var points := 100
+@export var shot_speed := 350.0
+@export var shot_color := Color(1.0, 0.4, 0.3)

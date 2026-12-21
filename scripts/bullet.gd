@@ -2,6 +2,7 @@ extends Area2D
 
 var hostile := false
 var velocity := Vector2(0, -600)
+var color := Color(1.0, 0.4, 0.3)
 
 
 func _ready() -> void:
@@ -27,5 +28,5 @@ func _on_area_entered(area: Area2D) -> void:
 
 
 func _draw() -> void:
-	var color := Color(1.0, 0.4, 0.3) if hostile else Color(1.0, 1.0, 0.4)
-	draw_rect(Rect2(-3, -8, 6, 16), color)
+	var draw_color := color if hostile else Color(1.0, 1.0, 0.4)
+	draw_rect(Rect2(-3, -8, 6, 16), draw_color)

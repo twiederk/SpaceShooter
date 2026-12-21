@@ -14,11 +14,14 @@ var waves := WaveCycle.new([
 	preload("res://resources/wave_yellow.tres"),
 ])
 var player: Area2D
+var current_wave: Resource
 var formation: Node2D
 var score_label: Label
 var lives_label: Label
 var game_over_box: Control
 var final_score_label: Label
+# Replaceable so tests can observe the scene change without leaving the test scene.
+var scene_changer: Callable = func(path: String) -> void: get_tree().change_scene_to_file(path)
 
 
 func _ready() -> void:
@@ -37,7 +40,7 @@ func _ready() -> void:
 	formation.enemy_destroyed.connect(_on_enemy_destroyed)
 	formation.enemy_fired.connect(_spawn_bullet.bind(true))
 	formation.wave_cleared.connect(_on_wave_cleared)
-	formation.start_wave(waves.next_config())
+	_start_next_wave()
 
 	_build_hud()
 	state.score_changed.connect(func(s: int) -> void: score_label.text = "Score: %d" % s)
@@ -72,16 +75,31 @@ func _build_hud() -> void:
 	game_over_box.add_child(final_score_label)
 	var back := Button.new()
 	back.text = "Main Menu"
-	back.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+	back.pressed.connect(_return_to_menu)
 	game_over_box.add_child(back)
 	game_over_box.set_meta("button", back)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_return_to_menu()
+
+
+func _return_to_menu() -> void:
+	scene_changer.call("res://scenes/main_menu.tscn")
+
+
+func _start_next_wave() -> void:
+	current_wave = waves.next_config()
+	formation.start_wave(current_wave)
 
 
 func _spawn_bullet(pos: Vector2, hostile: bool) -> void:
 	var bullet := BulletScene.instantiate()
 	bullet.hostile = hostile
 	if hostile:
-		bullet.velocity = Vector2(0, 350)
+		bullet.velocity = Vector2(0, current_wave.shot_speed)
+		bullet.color = current_wave.shot_color
 	bullet.position = pos
 	add_child(bullet)
 
@@ -111,7 +129,7 @@ func _on_player_hit() -> void:
 func _on_wave_cleared() -> void:
 	await get_tree().create_timer(1.5).timeout
 	if state.lives > 0:
-		formation.start_wave(waves.next_config())
+		_start_next_wave()
 
 
 func _on_game_over() -> void:

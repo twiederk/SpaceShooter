@@ -13,3 +13,5 @@ dive_speed = 380.0
 dive_interval_min = 0.9
 dive_interval_max = 1.8
 points = 200
+shot_speed = 520.0
+shot_color = Color(1, 0.9, 0.2, 1)
